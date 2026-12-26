@@ -1,0 +1,32 @@
+name: MSS derle
+on:
+  workflow_dispatch:
+jobs:
+  derle:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: mss
+      - uses: actions/checkout@v4
+        with:
+          repository: ValveSoftware/source-sdk-2013
+          ref: 20709ee115380dea9bdab5da70243262d25ae1dd
+          path: sdk
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: microsoft/setup-msbuild@v2
+      - name: MSS dosyalarini kopyala
+        shell: pwsh
+        run: Copy-Item -Path mss\dosyalar\* -Destination sdk -Recurse -Force
+      - name: Proje olustur ve derle
+        shell: cmd
+        run: |
+          cd sdk\src
+          call createallprojects.bat
+          msbuild everything.sln /m /p:Configuration=Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MSS
+          path: sdk/game/mod_hl2mp
